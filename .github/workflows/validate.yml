@@ -1,0 +1,29 @@
+name: Validate Module
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  check-format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check AdBlock.module basic syntax
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+
+          mod = Path("AdBlock.module")
+          if not mod.is_file():
+              sys.exit("AdBlock.module not found")
+          text = mod.read_text(encoding="utf-8")
+          if not text.strip():
+              sys.exit("AdBlock.module is empty")
+          if "#!name=" not in text:
+              sys.exit("Missing #!name= header")
+          print(f"OK: {mod} ({len(text.splitlines())} lines)")
+          PY
