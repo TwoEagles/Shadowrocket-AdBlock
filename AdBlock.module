@@ -1,0 +1,62 @@
+#!name=去开屏广告
+#!desc=v1.0.0 精准过滤需开启 HTTPS 解密，联通领券图片可能受影响
+[Rule]
+DOMAIN,mbads.paas.cmbchina.com,REJECT
+DOMAIN,emdcadvertise.eastmoney.com,REJECT
+DOMAIN,splashqqlive.gtimg.com,REJECT
+DOMAIN,splashimgbssdl.yun.kugou.com,REJECT
+DOMAIN,adlaunch.moji.com,REJECT
+DOMAIN,adlaunch.qingting.fm,REJECT
+DOMAIN,mobilead.kuwo.cn,REJECT
+DOMAIN,ad.toutiao.com,REJECT
+DOMAIN,adse.ximalaya.com,REJECT
+DOMAIN,adse-v2.ximalaya.com,REJECT
+DOMAIN,adpai.thepaper.cn,REJECT
+DOMAIN,api-access.pangolin-sdk-toutiao.com,REJECT
+DOMAIN,api-access.pangolin-sdk-toutiao1.com,REJECT
+DOMAIN,c3.gdt.qq.com,REJECT
+DOMAIN,mi.gdt.qq.com,REJECT
+DOMAIN,v2mi.gdt.qq.com,REJECT
+DOMAIN,v3.gdt.qq.com,REJECT
+DOMAIN,dsp-x.jd.com,REJECT
+DOMAIN,janapi.jd.com,REJECT
+DOMAIN,knicks.jd.com,REJECT
+DOMAIN,open.kuaishouzt.com,REJECT
+DOMAIN,api-access.pangolin-sdk-toutiao-b.com,REJECT
+
+[URL Rewrite]
+^https?://img\.meituan\.net/bizad/bizad_brandCpt_\d+\.jpg(\?|$) - reject
+^https?://api\.zhihu\.com/commercial_api/(real_time_)?launch_v2/?(\?|$) - reject
+^https?://mop\.meituan\.com/api/entryModule/startupPicture/?(\?|$) - reject
+^https?://mall\.meituan\.com/api/c/homepage/splash/?(\?|$) - reject
+^https?://mapi\.dianping\.com/mapi/operating/loadsplashconfig/?(\?|$) - reject
+^https?://amap-aos-info-nogw\.amap\.com/ws/aos/alimama/splash_screen_rt/?(\?|$) - reject
+^https?://api\.pinduoduo\.com/api/cappuccino/splash/?(\?|$) - reject
+^https?://api\.yangkeduo\.com/api/cappuccino/splash/?(\?|$) - reject
+^https?://r\.inews\.qq\.com/getSplash/?(\?|$) - reject
+^https?://c\.tieba\.baidu\.com/c/f/ad/getSplashAd/?(\?|$) - reject
+^https?://tiebac\.baidu\.com/c/f/ad/getSplashAd/?(\?|$) - reject
+^https?://api\.mcd\.cn/bff/portal/home/splash/?(\?|$) - reject
+^https?://homefront\.qunar\.com/front/splash/ad/?(\?|$) - reject
+^https?://m\.tuniu\.com/api/operation/splash/?(\?|$) - reject
+^https?://edith\.xiaohongshu\.com/api/sns/v\d+/system_service/splash_config/?(\?|$) - reject
+^https?://edith\.rnote\.com/api/sns/v\d+/system_service/splash_config/?(\?|$) - reject
+^https?://guide-acs\.m\.taobao\.com/gw/mtop\.taobao\.wireless\.home\.splash\.awesome\.get(/[\d.]+)?/?(\?|$) - reject
+^https?://acs\.m\.goofish\.com/gw/mtop\.taobao\.idlecommerce\.splash\.ads(/[\d.]+)?/?(\?|$) - reject
+^https?://img\.meituan\.net/bizad/bizad_brandCpt_\d+\.jpg\.webp@\d+w_1l(\?|$) - reject
+^https?://m1\.img\.10010\.com/resources/504E5F688F956070C3FB31C1BF98ACD0/\d{8}/jpg/\d+\.jpg(\?|$) - reject
+
+[Map Local]
+^https?://wmapi\.meituan\.com/api/v\d+/(openscreen|startpicture)/?(\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https?://bootrealtime\.uve\.weibo\.com/v\d+/ad/realtime/?(\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https?://bootpreload\.uve\.weibo\.com/v\d+/ad/preload/?(\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https?://api\.douban\.com/v\d+/app_ads(?:/|\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https?://api\.douban\.com/b[^/?#]*/common_ads/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https?://app\.bili(bili\.com|api\.net)/x/v2/splash/(brand/list|event/list2|list|show)(\?|$) data-type=base64 data="eyJjb2RlIjowLCJtZXNzYWdlIjoiMCIsInR0bCI6MSwiZGF0YSI6eyJsaXN0IjpbXSwic2hvdyI6W10sImV2ZW50X2xpc3QiOltdLCJwcmVsb2FkIjpbXX19" status-code=200 header="Content-Type:application/json"
+
+[Body Rewrite]
+http-response-jq ^https?://api\.m\.jd\.com/client\.action\?(?:(?!functionId=)[^&#]*&)*functionId=start(?:&(?!functionId=)[^&#]*)*$ 'if type=="object" then (if (.images|type)=="array" then .images=[] else . end) | (if (.showTimesDaily|type)=="number" then .showTimesDaily=0 else . end) else . end'
+http-response-jq ^https://api\.m\.jd\.com/client\.action\??$ 'if type=="object" and (.images|type)=="array" and (.showTimesDaily|type)=="number" then .images=[] | .showTimesDaily=0 else . end'
+
+[MITM]
+hostname = %APPEND% api.douban.com, api.m.jd.com, wmapi.meituan.com, bootrealtime.uve.weibo.com, bootpreload.uve.weibo.com, api.zhihu.com, mop.meituan.com, mall.meituan.com, mapi.dianping.com, amap-aos-info-nogw.amap.com, api.pinduoduo.com, api.yangkeduo.com, r.inews.qq.com, c.tieba.baidu.com, tiebac.baidu.com, api.mcd.cn, homefront.qunar.com, m.tuniu.com, edith.xiaohongshu.com, edith.rnote.com, app.bilibili.com, guide-acs.m.taobao.com, acs.m.goofish.com, img.meituan.net, m1.img.10010.com, app.biliapi.net
